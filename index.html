@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Vocabulary Flashcards</title>
+
+<style>
+:root{ --emoji-size:2.5em; }
+
+body{
+margin:0;
+font-family:'Fredoka','Comic Sans MS',cursive,sans-serif;
+background:url('https://i.imgur.com/PsxZdAC.jpeg') center/cover fixed;
+}
+
+.hidden{display:none}
+
+/* SNOW */
+#winterBg{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:0;
+}
+.snowflake{
+position:absolute;
+color:white;
+opacity:.8;
+font-size:1.4em;
+animation:fall linear infinite;
+}
+@keyframes fall{
+to{transform:translateY(100vh) rotate(360deg);}
+}
+
+#app{
+position:relative;
+z-index:1;
+min-height:100vh;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+background:rgba(173,216,230,.6);
+border-radius:30px;
+padding:35px;
+max-width:900px;
+width:100%;
+box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+
+/* TITLES */
+.header-container{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+}
+.logo{
+width:90px;height:90px;border-radius:50%;
+border:4px solid white;
+}
+h1{
+color:white;font-size:3em;
+text-shadow:3px 3px 8px rgba(0,0,0,.7);
+}
+.round-title{
+text-align:center;
+font-size:2.3em;
+color:#4ecdc4;
+margin:15px 0;
+}
+
+/* ROUND 1 */
+.flashcard-container{
+perspective:1000px;
+max-width:400px;
+margin:20px auto;
+}
+.flashcard{
+height:380px;
+transform-style:preserve-3d;
+transition:.6s;
+cursor:pointer;
+}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{
+position:absolute;
+inset:0;
+border-radius:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+backface-visibility:hidden;
+}
+.flashcard-front{
+background:linear-gradient(135deg,#ffd93d,#ff6b6b);
+}
+.flashcard-back{
+background:linear-gradient(135deg,#6bcf7f,#4ecdc4);
+transform:rotateY(180deg);
+}
+
+/* +50% text */
+#round1 .card-emoji{font-size:13.5em}
+#round1 .card-word{font-size:1.95em;color:white;font-weight:bold}
+
+/* CONTROLS */
+.controls{
+display:flex;
+justify-content:center;
+gap:15px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+button{
+background:#ff6b6b;
+border:none;
+padding:14px 26px;
+border-radius:40px;
+font-size:1.1em;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+button.secondary{background:#4ecdc4}
+
+/* ROUND 2 */
+.settings-row{
+display:flex;
+justify-content:center;
+gap:20px;
+margin:10px 0 20px;
+flex-wrap:wrap;
+}
+.setting-box{
+background:rgba(230,245,255,.95);
+padding:10px 14px;
+border-radius:14px;
+width:180px;
+text-align:center;
+}
+.setting-box label{
+font-weight:bold;
+color:#3a7ca5;
+display:block;
+margin-bottom:6px;
+}
+.setting-box input{width:100%}
+
+/* TIMER */
+.timer-score{
+display:flex;
+justify-content:space-around;
+background:linear-gradient(135deg,#667eea,#764ba2);
+color:white;
+padding:15px;
+border-radius:18px;
+margin-bottom:15px;
+font-weight:bold;
+}
+
+/* MEMORY GRID — FIXED */
+.memory-grid{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:12px;
+max-width:600px;
+margin:0 auto;
+}
+
+.memory-card{
+aspect-ratio:1;
+border-radius:15px;
+background:linear-gradient(135deg,#ffd93d,#ff6b6b);
+cursor:pointer;
+box-shadow:0 5px 15px rgba(0,0,0,.2);
+position:relative;
+}
+
+.memory-card.flipped{
+background:linear-gradient(135deg,#6bcf7f,#4ecdc4);
+}
+
+.memory-card.matched{
+visibility:hidden;
+pointer-events:none;
+}
+
+/* 🔒 ABSOLUTE CONTENT — NO JUMP */
+.memory-card .front,
+.memory-card .back{
+position:absolute;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:var(--emoji-size);
+color:white;
+font-weight:bold;
+line-height:1;
+white-space:nowrap;
+}
+
+.memory-card .back{display:none}
+.memory-card.flipped .back{display:flex}
+.memory-card.flipped .front{display:none}
+
+.feedback{
+text-align:center;
+font-size:1.6em;
+min-height:40px;
+color:#ff6b6b;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div id="winterBg"></div>
+
+<div id="app">
+<div class="container">
+
+<div class="header-container">
+<img src="https://i.imgur.com/QC0aRsL.jpeg" class="logo">
+<h1>🎄 Family Flashcards 🎅</h1>
+</div>
+
+<!-- ROUND 1 -->
+<div id="round1">
+<h2 class="round-title">❄️ Learn Family ⛄</h2>
+<div class="flashcard-container">
+<div class="flashcard" id="flashcard">
+<div class="flashcard-face flashcard-front">
+<div class="card-emoji" id="cardEmoji"></div>
+</div>
+<div class="flashcard-face flashcard-back">
+<div class="card-word" id="cardWord"></div>
+</div>
+</div>
+</div>
+
+<div class="controls">
+<button id="prevBtn">⬅️</button>
+<button id="flipBtn">🔄</button>
+<button id="nextBtn">➡️</button>
+<button class="secondary" id="toRound2">🎮 Find Pairs</button>
+</div>
+</div>
+
+<!-- ROUND 2 -->
+<div id="round2" class="hidden">
+<h2 class="round-title">🎁 Find Pairs 🔔</h2>
+
+<div class="settings-row">
+<div class="setting-box">
+<label>Timer (min)</label>
+<input type="number" id="timeInput" min="1" max="10" value="2">
+</div>
+<div class="setting-box">
+<label>Emoji size</label>
+<input type="range" min="1.5" max="4" step="0.1" value="2.5" id="emojiRange">
+<div><span id="emojiSizeValue">2.5</span> em</div>
+</div>
+</div>
+
+<div class="timer-score">
+<div>⏱ <span id="timerDisplay">0:00</span> / <span id="timeLimit">2:00</span></div>
+<div>⭐ <span id="score">0</span>/10</div>
+</div>
+
+<div class="feedback" id="feedback"></div>
+
+<div class="controls">
+<button id="startBtn">▶️ Start</button>
+<button class="secondary" id="backBtn">⬅️ Back</button>
+</div>
+
+<div class="memory-grid" id="memoryGrid"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+const familyMembers=[
+{emoji:"👩",word:"Mum"},
+{emoji:"👨",word:"Dad"},
+{emoji:"👧",word:"Sister"},
+{emoji:"👦",word:"Brother"},
+{emoji:"👵",word:"Granny"},
+{emoji:"👴",word:"Grandpa"},
+{emoji:"👶",word:"Baby"},
+{emoji:"🧒",word:"Cousin"},
+{emoji:"👩‍🦰",word:"Aunt"},
+{emoji:"🧔",word:"Uncle"}
+];
+
+let index=0, flipped=[], matches=0;
+let timer=null, seconds=0, TIME_LIMIT=120, canFlip=false;
+
+const $=id=>document.getElementById(id);
+
+/* AUDIO */
+let audioCtx=null;
+function initAudio(){
+if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+}
+function playTone(freqs,time){
+initAudio();
+freqs.forEach((f,i)=>{
+const o=audioCtx.createOscillator();
+const g=audioCtx.createGain();
+o.connect(g); g.connect(audioCtx.destination);
+o.frequency.value=f;
+g.gain.setValueAtTime(.4,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+time);
+o.start(audioCtx.currentTime+i*.05);
+o.stop(audioCtx.currentTime+time);
+});
+}
+const playCorrectSound=()=>playTone([523,659,784,1046],.5);
+const playWrongSound=()=>playTone([300,200,150],.3);
+const playVictorySound=()=>playTone([523,659,784,1046,1318],.7);
+
+/* ROUND 1 */
+function updateCard(){
+$("cardEmoji").textContent=familyMembers[index].emoji;
+$("cardWord").textContent=familyMembers[index].word;
+$("flashcard").classList.remove("flipped");
+}
+$("flashcard").onclick=()=>$("flashcard").classList.toggle("flipped");
+$("nextBtn").onclick=()=>{index=(index+1)%familyMembers.length;updateCard();}
+$("prevBtn").onclick=()=>{index=(index-1+familyMembers.length)%familyMembers.length;updateCard();}
+$("flipBtn").onclick=()=>$("flashcard").classList.toggle("flipped");
+
+/* ROUND 2 */
+$("toRound2").onclick=()=>{
+$("round1").classList.add("hidden");
+$("round2").classList.remove("hidden");
+initMemory();
+updateTime();
+updateEmoji();
+$("feedback").textContent="Press Start";
+};
+
+$("backBtn").onclick=()=>{
+$("round2").classList.add("hidden");
+$("round1").classList.remove("hidden");
+clearInterval(timer); timer=null;
+canFlip=false;
+};
+
+$("startBtn").onclick=startTimer;
+$("timeInput").onchange=updateTime;
+$("emojiRange").oninput=updateEmoji;
+
+function updateTime(){
+TIME_LIMIT=parseInt($("timeInput").value)*60;
+$("timeLimit").textContent=`${$("timeInput").value}:00`;
+}
+function updateEmoji(){
+document.documentElement.style.setProperty("--emoji-size",$("emojiRange").value+"em");
+$("emojiSizeValue").textContent=$("emojiRange").value;
+}
+function startTimer(){
+if(timer) return;
+seconds=0; matches=0; $("score").textContent=0;
+canFlip=true;
+$("timerDisplay").textContent="0:00";
+timer=setInterval(()=>{
+seconds++;
+$("timerDisplay").textContent=
+`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+if(seconds>=TIME_LIMIT){
+clearInterval(timer); timer=null;
+canFlip=false;
+playWrongSound();
+$("feedback").textContent="⏰ Time is up!";
+}
+},1000);
+}
+
+/* MEMORY */
+function initMemory(){
+$("memoryGrid").innerHTML="";
+matches=0; $("score").textContent=0;
+flipped=[]; canFlip=false;
+clearInterval(timer); timer=null;
+
+let cards=[];
+familyMembers.forEach((m,i)=>{
+cards.push({id:i,content:m.emoji});
+cards.push({id:i,content:m.word});
+});
+cards.sort(()=>Math.random()-.5);
+
+cards.forEach(c=>{
+const d=document.createElement("div");
+d.className="memory-card";
+d.dataset.id=c.id;
+d.innerHTML=`<div class="front">🎄</div><div class="back">${c.content}</div>`;
+d.onclick=()=>flipCard(d);
+$("memoryGrid").appendChild(d);
+});
+}
+
+function flipCard(card){
+if(!canFlip||card.classList.contains("flipped")||card.classList.contains("matched"))return;
+card.classList.add("flipped");
+flipped.push(card);
+if(flipped.length===2) checkMatch();
+}
+
+function checkMatch(){
+canFlip=false;
+const[a,b]=flipped;
+if(a.dataset.id===b.dataset.id){
+playCorrectSound();
+matches++; $("score").textContent=matches;
+setTimeout(()=>{
+a.classList.add("matched");
+b.classList.add("matched");
+flipped=[]; canFlip=true;
+if(matches===10){
+playVictorySound();
+$("feedback").textContent="🎉 Victory!";
+clearInterval(timer); timer=null;
+}
+},600);
+}else{
+playWrongSound();
+setTimeout(()=>{
+a.classList.remove("flipped");
+b.classList.remove("flipped");
+flipped=[]; canFlip=true;
+},900);
+}
+}
+
+/* SNOW */
+for(let i=0;i<30;i++){
+const s=document.createElement("div");
+s.className="snowflake";
+s.textContent=["❄","🎄","⭐","🔔"][Math.floor(Math.random()*4)];
+s.style.left=Math.random()*100+"%";
+s.style.animationDuration=2+Math.random()*3+"s";
+winterBg.appendChild(s);
+}
+
+updateCard();
+</script>
+</body>
+</html>
